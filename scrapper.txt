@@ -1,0 +1,35 @@
+import requests
+from bs4 import BeautifulSoup
+import pandas as pd
+from urllib.parse import urlparse
+
+def scrape_to_csv(url):
+    response = requests.get(url)
+    response.raise_for_status()
+
+    soup = BeautifulSoup(response.text, "html.parser")
+
+    data = []
+
+    # Scrape headings and paragraphs
+    for tag in soup.find_all(["h1", "h2", "h3", "p"]):
+        data.append({
+            "tag": tag.name,
+            "text": tag.get_text(strip=True)
+        })
+
+    # Create DataFrame
+    df = pd.DataFrame(data)
+
+    # Generate filename from URL
+    domain = urlparse(url).netloc.replace(".", "_")
+    filename = f"{domain}_data.csv"
+
+    # Save CSV (auto-downloads to current directory)
+    df.to_csv(filename, index=False, encoding="utf-8")
+
+    print(f"✅ Dataset saved successfully as: {filename}")
+
+# -------- RUN --------
+url = input("Enter website URL: ")
+scrape_to_csv(url)
